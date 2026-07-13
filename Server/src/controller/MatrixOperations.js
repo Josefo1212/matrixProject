@@ -48,6 +48,18 @@ export class MatrixOperations {
     return new MatrixOperations(result);
   }
 
+  transpose() {
+    const result = [];
+    for (let j = 0; j < this.size; j++) {
+      const row = [];
+      for (let i = 0; i < this.size; i++) {
+        row.push(this.data[i][j]);
+      }
+      result.push(row);
+    }
+    return new MatrixOperations(result);
+  }
+
   subtract(other) {
     if (!(other instanceof MatrixOperations)) {
       throw new Error('Argument must be a MatrixOperations instance');

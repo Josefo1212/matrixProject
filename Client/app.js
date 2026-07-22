@@ -25,7 +25,6 @@
   const resultGrid = document.querySelector('.result-grid');
   const opButtons = document.querySelectorAll('.operation');
   const actionButtons = document.querySelectorAll('.actions button');
-  const statValues = document.querySelectorAll('.stat strong');
   const matrixCards = document.querySelectorAll('.matrix-card');
 
   function init() {
@@ -34,8 +33,30 @@
     setupOperationButtons();
     setupToolbarButtons();
     setupActionButtons();
-    updateInfo();
+    setupThemeToggle();
+    showEmptyResult();
   }
+
+  /* ========== THEME TOGGLE ========== */
+
+  function setupThemeToggle() {
+    const toggle = document.getElementById('themeToggle');
+    const html = document.documentElement;
+
+    const saved = localStorage.getItem('theme');
+    if (saved) {
+      html.setAttribute('data-theme', saved);
+    }
+
+    toggle.addEventListener('click', () => {
+      const current = html.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+    });
+  }
+
+  /* ========== GRID ========== */
 
   function renderGrid(grid, size) {
     grid.innerHTML = '';
@@ -75,14 +96,16 @@
     }
   }
 
+  /* ========== OPERATIONS ========== */
+
   function setupOperationButtons() {
     opButtons.forEach(button => {
       button.addEventListener('click', () => {
         opButtons.forEach(b => b.classList.remove('active'));
         button.classList.add('active');
         currentOp = OPERATIONS[button.querySelector('small').textContent];
-        updateInfo();
         updateMatrixB();
+        showEmptyResult();
       });
     });
   }
@@ -118,6 +141,8 @@
     gridB.appendChild(input);
   }
 
+  /* ========== TOOLBAR ========== */
+
   function setupToolbarButtons() {
     matrixCards.forEach((card, cardIndex) => {
       const buttons = card.querySelectorAll('.matrix-toolbar button');
@@ -141,8 +166,9 @@
     else sizeB = newSize;
 
     renderGrid(cardIndex === 0 ? gridA : gridB, newSize);
-    updateInfo();
   }
+
+  /* ========== ACTIONS ========== */
 
   function setupActionButtons() {
     actionButtons[0].addEventListener('click', calculate);
@@ -164,7 +190,13 @@
         }
       }
 
-      resultGrid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-tertiary);padding:40px 0">Calculando...</div>';
+      resultGrid.innerHTML = '';
+      resultGrid.style.gridTemplateColumns = '1fr';
+      const loadingDiv = document.createElement('div');
+      loadingDiv.className = 'result-loading';
+      loadingDiv.style.cssText = 'grid-column:1/-1;text-align:center;color:var(--text-tertiary);padding:40px 0;font-size:.85rem';
+      loadingDiv.textContent = 'Calculando...';
+      resultGrid.appendChild(loadingDiv);
 
       const response = await fetch(API_URL, {
         method: 'POST',
@@ -181,8 +213,22 @@
 
       showResult(data.result);
     } catch {
-      showError('Error de conexión con el servidor');
+      showError('Error de conexion con el servidor');
     }
+  }
+
+  function showEmptyResult() {
+    resultGrid.innerHTML = '';
+    resultGrid.style.gridTemplateColumns = '1fr';
+
+    const emptyState = document.createElement('div');
+    emptyState.className = 'result-empty-state';
+    emptyState.innerHTML = `
+      <div class="empty-icon">=</div>
+      <span>Esperando calculo</span>
+      <small>Selecciona una operacion y presiona Calcular</small>
+    `;
+    resultGrid.appendChild(emptyState);
   }
 
   function showResult(result) {
@@ -200,14 +246,11 @@
           resultGrid.appendChild(cell);
         });
       });
-
-      statValues[3].textContent = `${rows}×${cols}`;
     } else {
       resultGrid.style.gridTemplateColumns = '1fr';
       const cell = document.createElement('div');
       cell.textContent = result;
       resultGrid.appendChild(cell);
-      statValues[3].textContent = '—';
     }
   }
 
@@ -216,10 +259,9 @@
     resultGrid.style.gridTemplateColumns = '1fr';
 
     const errorDiv = document.createElement('div');
-    errorDiv.style.cssText = 'grid-column:1/-1;text-align:center;color:#ff6b6b;padding:40px 0;font-size:.85rem';
+    errorDiv.style.cssText = 'grid-column:1/-1;text-align:center;color:var(--error-color);padding:40px 0;font-size:.85rem';
     errorDiv.textContent = message;
     resultGrid.appendChild(errorDiv);
-    statValues[3].textContent = '—';
   }
 
   function swapMatrices() {
@@ -235,8 +277,6 @@
 
     writeGrid(gridA, matrixB, sizeA);
     writeGrid(gridB, matrixA, sizeB);
-
-    updateInfo();
   }
 
   function clearAll() {
@@ -249,19 +289,7 @@
       if (scalarInput) scalarInput.value = '1';
     }
 
-    resultGrid.innerHTML = '';
-    statValues[3].textContent = '—';
-  }
-
-  function updateInfo() {
-    const activeOpName = document.querySelector('.operation.active small').textContent;
-    statValues[0].textContent = activeOpName;
-    statValues[1].textContent = `${sizeA}×${sizeA}`;
-    statValues[2].textContent = SINGLE_MATRIX.includes(currentOp)
-      ? '—'
-      : currentOp === 'scalar'
-        ? 'escalar'
-        : `${sizeB}×${sizeB}`;
+    showEmptyResult();
   }
 
   init();

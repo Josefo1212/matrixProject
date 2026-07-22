@@ -1,32 +1,25 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>proyecto de Matrices</title>
-
+    <title>Calculadora de Matrices</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 
 <body>
 
-  
     <div class="background">
-
         <div class="grid"></div>
-
         <div class="noise"></div>
-
         <div class="gradient gradient-1"></div>
         <div class="gradient gradient-2"></div>
         <div class="gradient gradient-3"></div>
-
         <div class="particles">
             <span></span><span></span><span></span><span></span>
             <span></span><span></span><span></span><span></span>
         </div>
-
     </div>
 
     <main class="app">
@@ -36,7 +29,7 @@
             <div class="hero-left">
 
                 <span class="badge">
-                    MMaria Bermudez- Jose Fereira- Laura Ruidiaz
+                    Maria Bermudez - Jose Fereira - Laura Ruidiaz
                 </span>
 
                 <h1>
@@ -45,210 +38,78 @@
                     de Matrices
                 </h1>
 
-                <p>
-
-                    Proyecto de matrice de web 1
-
-                </p>
+                <p>Proyecto de matrices de web 1</p>
 
             </div>
 
-            <div class="hero-right">
-
-                <div class="hero-preview">
-
-                    <div class="matrix-demo">
-
-                        <div class="matrix-column">
-
-                            <div>2</div>
-                            <div>5</div>
-                            <div>7</div>
-
-                        </div>
-
-                        <div class="matrix-column">
-
-                            <div>1</div>
-                            <div>4</div>
-                            <div>8</div>
-
-                        </div>
-
-                        <div class="matrix-column">
-
-                            <div>3</div>
-                            <div>6</div>
-                            <div>9</div>
-
-                        </div>
-
-                    </div>
-
-                    <div class="operator">
-
-                        ×
-
-                    </div>
-
-                    <div class="matrix-demo">
-
-                        <div class="matrix-column">
-
-                            <div>1</div>
-                            <div>0</div>
-                            <div>4</div>
-
-                        </div>
-
-                        <div class="matrix-column">
-
-                            <div>2</div>
-                            <div>3</div>
-                            <div>1</div>
-
-                        </div>
-
-                        <div class="matrix-column">
-
-                            <div>5</div>
-                            <div>7</div>
-                            <div>2</div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
+            <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema">
+                <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+                <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
 
         </header>
 
         <section class="dashboard">
 
-
             <aside class="sidebar">
 
                 <div class="panel">
 
-                    <h3>
-
-                        Operaciones
-
-                    </h3>
+                    <h3>Operaciones</h3>
 
                     <div class="operations">
 
                         <button class="operation active">
-
                             <span>+</span>
-
                             <small>Suma</small>
-
                         </button>
 
                         <button class="operation">
-
                             <span>−</span>
-
                             <small>Resta</small>
-
                         </button>
 
                         <button class="operation">
-
                             <span>×</span>
-
                             <small>Producto</small>
-
                         </button>
 
                         <button class="operation">
-
                             <span>•</span>
-
                             <small>Punto</small>
-
                         </button>
 
                         <button class="operation">
-
                             <span>⊗</span>
-
                             <small>Cruz</small>
-
                         </button>
 
                         <button class="operation">
-
                             <span>λ</span>
-
                             <small>Escalar</small>
-
                         </button>
 
                         <button class="operation">
-
                             <span>A⁻¹</span>
-
                             <small>Inversa</small>
-
                         </button>
 
                         <button class="operation">
-
                             <span>Aᵀ</span>
-
                             <small>Transpuesta</small>
-
                         </button>
-
-                    </div>
-
-                </div>
-
-                <div class="panel">
-
-                    <h3>
-
-                        Información
-
-                    </h3>
-
-                    <div class="stats">
-
-                        <div class="stat">
-
-                            <span>Operación</span>
-
-                            <strong>Producto</strong>
-
-                        </div>
-
-                        <div class="stat">
-
-                            <span>Matriz A</span>
-
-                            <strong>3 × 3</strong>
-
-                        </div>
-
-                        <div class="stat">
-
-                            <span>Matriz B</span>
-
-                            <strong>3 × 3</strong>
-
-                        </div>
-
-                        <div class="stat">
-
-                            <span>Resultado</span>
-
-                            <strong>3 × 3</strong>
-
-                        </div>
 
                     </div>
 
@@ -256,62 +117,28 @@
 
             </aside>
 
-            <!-- CONTENIDO -->
-
             <section class="workspace">
-
-                <!-- MATRICES -->
 
                 <div class="matrix-section">
 
                     <article class="matrix-card">
 
                         <div class="card-header">
-
-                            <h2>
-
-                                Matriz A
-
-                            </h2>
-
-                            <span>
-
-                                Editable
-
-                            </span>
-
+                            <h2>Matriz A</h2>
+                            <span>Editable</span>
                         </div>
 
                         <div class="matrix-toolbar">
-
                             <button>-</button>
-
-                            <div>
-
-                                Filas
-
-                            </div>
-
+                            <div>Filas</div>
                             <button>+</button>
-
                             <button>-</button>
-
-                            <div>
-
-                                Columnas
-
-                            </div>
-
+                            <div>Columnas</div>
                             <button>+</button>
-
                         </div>
 
                         <div class="matrix-container">
-
-                            <div class="matrix-grid">
-
-                            </div>
-
+                            <div class="matrix-grid"></div>
                         </div>
 
                     </article>
@@ -319,104 +146,41 @@
                     <article class="matrix-card">
 
                         <div class="card-header">
-
-                            <h2>
-
-                                Matriz B
-
-                            </h2>
-
-                            <span>
-
-                                Editable
-
-                            </span>
-
+                            <h2>Matriz B</h2>
+                            <span>Editable</span>
                         </div>
 
                         <div class="matrix-toolbar">
-
                             <button>-</button>
-
-                            <div>
-
-                                Filas
-
-                            </div>
-
+                            <div>Filas</div>
                             <button>+</button>
-
                             <button>-</button>
-
-                            <div>
-
-                                Columnas
-
-                            </div>
-
+                            <div>Columnas</div>
                             <button>+</button>
-
                         </div>
 
                         <div class="matrix-container">
-
-                            <div class="matrix-grid">
-
-                            </div>
-
+                            <div class="matrix-grid"></div>
                         </div>
 
                     </article>
 
                 </div>
 
-                <!-- BOTONES -->
-
                 <div class="actions">
-
-                    <button class="primary">
-
-                        Calcular
-
-                    </button>
-
-                    <button>
-
-                        Intercambiar
-
-                    </button>
-
-                    <button>
-
-                        Limpiar
-
-                    </button>
-
+                    <button class="primary">Calcular</button>
+                    <button>Intercambiar</button>
+                    <button>Limpiar</button>
                 </div>
-
-                <!-- RESULTADO -->
 
                 <section class="result-card">
 
                     <div class="card-header">
-
-                        <h2>
-
-                            Resultado
-
-                        </h2>
-
-                        <span>
-
-                            Vista previa
-
-                        </span>
-
+                        <h2>Resultado</h2>
+                        <span>Vista previa</span>
                     </div>
 
-                    <div class="result-grid">
-
-                    </div>
+                    <div class="result-grid"></div>
 
                 </section>
 

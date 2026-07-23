@@ -19,6 +19,12 @@
   let currentOp = 'add';
   let sizeA = 3;
   let sizeB = 3;
+  let selectedMatrix = 'a';
+  let cachedGridA = null;
+  let cachedGridB = null;
+
+  const emptyTemplate = document.createElement('template');
+  emptyTemplate.innerHTML = `<div class="result-empty-state"><div class="empty-icon">=</div><span>Esperando calculo</span><small>Selecciona una operacion y presiona Calcular</small></div>`;
 
   const gridA = document.querySelectorAll('.matrix-grid')[0];
   const gridB = document.querySelectorAll('.matrix-grid')[1];
@@ -26,6 +32,7 @@
   const opButtons = document.querySelectorAll('.operation');
   const actionButtons = document.querySelectorAll('.actions button');
   const matrixCards = document.querySelectorAll('.matrix-card');
+  const matrixSelector = document.getElementById('matrixSelector');
 
   function init() {
     renderGrid(gridA, sizeA);
@@ -33,6 +40,7 @@
     setupOperationButtons();
     setupToolbarButtons();
     setupActionButtons();
+    setupMatrixSelector();
     setupThemeToggle();
     showEmptyResult();
   }
@@ -51,8 +59,36 @@
     toggle.addEventListener('click', () => {
       const current = html.getAttribute('data-theme');
       const next = current === 'dark' ? 'light' : 'dark';
-      html.setAttribute('data-theme', next);
-      localStorage.setItem('theme', next);
+
+      const rect = toggle.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+
+      const clone = document.body.cloneNode(true);
+      clone.className = 'theme-clone';
+      clone.setAttribute('data-theme', current);
+      clone.style.setProperty('--tx', x + 'px');
+      clone.style.setProperty('--ty', y + 'px');
+
+      if (next === 'dark') {
+        document.body.appendChild(clone);
+        html.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        void clone.offsetWidth;
+        clone.style.setProperty('--theme-radius', '150vmax');
+      } else {
+        clone.classList.add('contract');
+        clone.style.setProperty('--theme-radius', '150vmax');
+        document.body.appendChild(clone);
+        html.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        void clone.offsetWidth;
+        clone.style.setProperty('--theme-radius', '0px');
+      }
+
+      clone.addEventListener('transitionend', () => {
+        clone.remove();
+      }, { once: true });
     });
   }
 
@@ -96,7 +132,69 @@
     }
   }
 
-  /* ========== OPERATIONS ========== */
+  /* ========== MATRIX SELECTOR ========== */
+
+  function setupMatrixSelector() {
+    const buttons = matrixSelector.querySelectorAll('button');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedMatrix = btn.dataset.matrix;
+        updateMatrixLayout();
+      });
+    });
+  }
+
+  function updateMatrixLayout() {
+    const isSingle = SINGLE_MATRIX.includes(currentOp);
+    const isScalar = currentOp === 'scalar';
+    const needsSelector = isSingle || isScalar;
+
+    matrixCards[0].querySelector('.matrix-toolbar').style.display = '';
+    matrixCards[1].querySelector('.matrix-toolbar').style.display = '';
+
+    if (!needsSelector) {
+      matrixSelector.classList.remove('visible');
+      matrixCards[0].style.opacity = '';
+      matrixCards[0].style.pointerEvents = '';
+      matrixCards[1].style.opacity = '';
+      matrixCards[1].style.pointerEvents = '';
+
+      if (!gridA.querySelector('input[data-row]')) {
+        renderGrid(gridA, sizeA);
+        if (cachedGridA) { writeGrid(gridA, cachedGridA, sizeA); cachedGridA = null; }
+      }
+      if (!gridB.querySelector('input[data-row]')) {
+        renderGrid(gridB, sizeB);
+        if (cachedGridB) { writeGrid(gridB, cachedGridB, sizeB); cachedGridB = null; }
+      }
+      return;
+    }
+
+    matrixSelector.classList.add('visible');
+
+    if (isSingle) {
+      const inactive = selectedMatrix === 'a' ? 1 : 0;
+      matrixCards[selectedMatrix === 'a' ? 0 : 1].style.opacity = '1';
+      matrixCards[selectedMatrix === 'a' ? 0 : 1].style.pointerEvents = 'auto';
+      matrixCards[inactive].style.opacity = '0.3';
+      matrixCards[inactive].style.pointerEvents = 'none';
+      const activeGrid = selectedMatrix === 'a' ? gridA : gridB;
+      const activeSize = selectedMatrix === 'a' ? sizeA : sizeB;
+      if (!activeGrid.querySelector('input[data-row]')) {
+        renderGrid(activeGrid, activeSize);
+        const cache = selectedMatrix === 'a' ? cachedGridA : cachedGridB;
+        if (cache) { writeGrid(activeGrid, cache, activeSize); }
+      }
+    } else if (isScalar) {
+      matrixCards[0].style.opacity = '1';
+      matrixCards[0].style.pointerEvents = 'auto';
+      matrixCards[1].style.opacity = '1';
+      matrixCards[1].style.pointerEvents = 'auto';
+      renderScalarInput();
+    }
+  }
 
   function setupOperationButtons() {
     opButtons.forEach(button => {
@@ -104,32 +202,31 @@
         opButtons.forEach(b => b.classList.remove('active'));
         button.classList.add('active');
         currentOp = OPERATIONS[button.querySelector('small').textContent];
-        updateMatrixB();
+        selectedMatrix = 'a';
+        matrixSelector.querySelectorAll('button').forEach(b => {
+          b.classList.toggle('active', b.dataset.matrix === 'a');
+        });
+        updateMatrixLayout();
         showEmptyResult();
       });
     });
   }
 
-  function updateMatrixB() {
-    const cardB = matrixCards[1];
-
-    if (SINGLE_MATRIX.includes(currentOp)) {
-      cardB.style.opacity = '0.3';
-      cardB.style.pointerEvents = 'none';
-    } else if (currentOp === 'scalar') {
-      cardB.style.opacity = '1';
-      cardB.style.pointerEvents = 'auto';
-      renderScalarInput();
-    } else {
-      cardB.style.opacity = '1';
-      cardB.style.pointerEvents = 'auto';
-      renderGrid(gridB, sizeB);
-    }
-  }
-
   function renderScalarInput() {
-    gridB.innerHTML = '';
-    gridB.style.gridTemplateColumns = '1fr';
+    const scalarCard = selectedMatrix === 'a' ? gridB : gridA;
+    const scalarSize = selectedMatrix === 'a' ? sizeB : sizeA;
+    const matrixCard = selectedMatrix === 'a' ? matrixCards[1] : matrixCards[0];
+
+    if (scalarCard.querySelector('input[data-row]')) {
+      const saved = readGrid(scalarCard, scalarSize);
+      if (selectedMatrix === 'a') cachedGridB = saved;
+      else cachedGridA = saved;
+    }
+
+    matrixCard.querySelector('.matrix-toolbar').style.display = 'none';
+
+    scalarCard.innerHTML = '';
+    scalarCard.style.gridTemplateColumns = '1fr';
 
     const input = document.createElement('input');
     input.type = 'number';
@@ -138,7 +235,17 @@
     input.style.height = 'var(--cell)';
     input.style.margin = '0 auto';
     input.style.display = 'block';
-    gridB.appendChild(input);
+    scalarCard.appendChild(input);
+
+    const otherGrid = selectedMatrix === 'a' ? gridA : gridB;
+    const otherSize = selectedMatrix === 'a' ? sizeA : sizeB;
+    const otherCard = selectedMatrix === 'a' ? matrixCards[0] : matrixCards[1];
+    otherCard.querySelector('.matrix-toolbar').style.display = '';
+    if (!otherGrid.querySelector('input[data-row]')) {
+      renderGrid(otherGrid, otherSize);
+      const otherCache = selectedMatrix === 'a' ? cachedGridA : cachedGridB;
+      if (otherCache) { writeGrid(otherGrid, otherCache, otherSize); }
+    }
   }
 
   /* ========== TOOLBAR ========== */
@@ -147,12 +254,20 @@
     matrixCards.forEach((card, cardIndex) => {
       const buttons = card.querySelectorAll('.matrix-toolbar button');
 
-      buttons.forEach((button, btnIndex) => {
-        button.addEventListener('click', () => {
-          if (cardIndex === 1 && currentOp === 'scalar') return;
-          const delta = btnIndex % 2 === 0 ? -1 : 1;
-          changeSize(cardIndex, delta);
-        });
+      buttons[0].addEventListener('click', () => {
+        if (currentOp === 'scalar') {
+          const scalarCard = selectedMatrix === 'a' ? 1 : 0;
+          if (cardIndex === scalarCard) return;
+        }
+        changeSize(cardIndex, -1);
+      });
+
+      buttons[1].addEventListener('click', () => {
+        if (currentOp === 'scalar') {
+          const scalarCard = selectedMatrix === 'a' ? 1 : 0;
+          if (cardIndex === scalarCard) return;
+        }
+        changeSize(cardIndex, 1);
       });
     });
   }
@@ -178,25 +293,27 @@
 
   async function calculate() {
     try {
-      const a = readGrid(gridA, sizeA);
+      const matrixGrid = selectedMatrix === 'a' ? gridA : gridB;
+      const matrixSize = selectedMatrix === 'a' ? sizeA : sizeB;
+      const a = readGrid(matrixGrid, matrixSize);
       const body = { operation: currentOp, a };
 
-      if (!SINGLE_MATRIX.includes(currentOp)) {
-        if (currentOp === 'scalar') {
-          const scalarInput = gridB.querySelector('input');
-          body.b = scalarInput ? (parseFloat(scalarInput.value) || 0) : 0;
-        } else {
-          body.b = readGrid(gridB, sizeB);
-        }
+      if (currentOp === 'scalar') {
+        const scalarGrid = selectedMatrix === 'a' ? gridB : gridA;
+        const scalarInput = scalarGrid.querySelector('input');
+        body.b = scalarInput ? (parseFloat(scalarInput.value) || 0) : 0;
+      } else if (!SINGLE_MATRIX.includes(currentOp)) {
+        const otherGrid = selectedMatrix === 'a' ? gridB : gridA;
+        const otherSize = selectedMatrix === 'a' ? sizeB : sizeA;
+        body.b = readGrid(otherGrid, otherSize);
       }
 
-      resultGrid.innerHTML = '';
       resultGrid.style.gridTemplateColumns = '1fr';
       const loadingDiv = document.createElement('div');
       loadingDiv.className = 'result-loading';
       loadingDiv.style.cssText = 'grid-column:1/-1;text-align:center;color:var(--text-tertiary);padding:40px 0;font-size:.85rem';
       loadingDiv.textContent = 'Calculando...';
-      resultGrid.appendChild(loadingDiv);
+      resultGrid.replaceChildren(loadingDiv);
 
       const response = await fetch(API_URL, {
         method: 'POST',
@@ -218,21 +335,12 @@
   }
 
   function showEmptyResult() {
-    resultGrid.innerHTML = '';
     resultGrid.style.gridTemplateColumns = '1fr';
-
-    const emptyState = document.createElement('div');
-    emptyState.className = 'result-empty-state';
-    emptyState.innerHTML = `
-      <div class="empty-icon">=</div>
-      <span>Esperando calculo</span>
-      <small>Selecciona una operacion y presiona Calcular</small>
-    `;
-    resultGrid.appendChild(emptyState);
+    resultGrid.replaceChildren(emptyTemplate.content.cloneNode(true));
   }
 
   function showResult(result) {
-    resultGrid.innerHTML = '';
+    const frag = document.createDocumentFragment();
 
     if (Array.isArray(result)) {
       const rows = result.length;
@@ -243,29 +351,29 @@
         row.forEach(value => {
           const cell = document.createElement('div');
           cell.textContent = Number.isInteger(value) ? value : parseFloat(value.toFixed(6));
-          resultGrid.appendChild(cell);
+          frag.appendChild(cell);
         });
       });
     } else {
       resultGrid.style.gridTemplateColumns = '1fr';
       const cell = document.createElement('div');
       cell.textContent = result;
-      resultGrid.appendChild(cell);
+      frag.appendChild(cell);
     }
+
+    resultGrid.replaceChildren(frag);
   }
 
   function showError(message) {
-    resultGrid.innerHTML = '';
     resultGrid.style.gridTemplateColumns = '1fr';
-
     const errorDiv = document.createElement('div');
     errorDiv.style.cssText = 'grid-column:1/-1;text-align:center;color:var(--error-color);padding:40px 0;font-size:.85rem';
     errorDiv.textContent = message;
-    resultGrid.appendChild(errorDiv);
+    resultGrid.replaceChildren(errorDiv);
   }
 
   function swapMatrices() {
-    if (currentOp === 'scalar') return;
+    if (SINGLE_MATRIX.includes(currentOp) || currentOp === 'scalar') return;
 
     const matrixA = readGrid(gridA, sizeA);
     const matrixB = readGrid(gridB, sizeB);
@@ -280,15 +388,10 @@
   }
 
   function clearAll() {
+    cachedGridA = null;
+    cachedGridB = null;
     gridA.querySelectorAll('input').forEach(input => input.value = '0');
-
-    if (currentOp !== 'scalar') {
-      gridB.querySelectorAll('input').forEach(input => input.value = '0');
-    } else {
-      const scalarInput = gridB.querySelector('input');
-      if (scalarInput) scalarInput.value = '1';
-    }
-
+    gridB.querySelectorAll('input').forEach(input => input.value = '0');
     showEmptyResult();
   }
 

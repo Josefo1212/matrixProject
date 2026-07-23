@@ -132,6 +132,15 @@
     }
   }
 
+  function fillRandom(grid, size) {
+    for (let row = 0; row < size; row++) {
+      for (let col = 0; col < size; col++) {
+        const input = grid.querySelector(`input[data-row="${row}"][data-col="${col}"]`);
+        if (input) input.value = Math.floor(Math.random() * 19) - 9;
+      }
+    }
+  }
+
   /* ========== MATRIX SELECTOR ========== */
 
   function setupMatrixSelector() {
@@ -268,6 +277,16 @@
           if (cardIndex === scalarCard) return;
         }
         changeSize(cardIndex, 1);
+      });
+
+      buttons[2].addEventListener('click', () => {
+        if (currentOp === 'scalar') {
+          const scalarCard = selectedMatrix === 'a' ? 1 : 0;
+          if (cardIndex === scalarCard) return;
+        }
+        const grid = cardIndex === 0 ? gridA : gridB;
+        const size = cardIndex === 0 ? sizeA : sizeB;
+        fillRandom(grid, size);
       });
     });
   }

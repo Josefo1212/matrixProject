@@ -713,6 +713,19 @@ button {
   transform: scale(0.9);
 }
 
+.matrix-toolbar .random-btn {
+  width: auto;
+  padding: 0 12px;
+  margin-left: auto;
+  font-family: var(--font-sans);
+  font-size: 0.62rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  height: 26px;
+  border-radius: var(--radius-sm);
+}
+
 /* ---- Matrix grids ---- */
 
 .matrix-container {
